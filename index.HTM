@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام الكاشير</title>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: #f3f3f3;
+      text-align: center;
+      direction: rtl;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #007bff;
+      color: white;
+      padding: 15px;
+      font-size: 24px;
+    }
+
+    .container {
+      margin: 30px auto;
+      background: white;
+      width: 90%;
+      max-width: 600px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input {
+      padding: 8px;
+      margin: 5px;
+      width: 30%;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      background-color: #007bff;
+      color: white;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+    }
+
+    th {
+      background-color: #007bff;
+      color: white;
+    }
+
+    #total {
+      font-weight: bold;
+      font-size: 20px;
+      margin-top: 15px;
+    }
+
+    .actions {
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>💰 نظام الكاشير</header>
+
+  <div class="container">
+    <h3>إضافة منتج</h3>
+    <input type="text" id="itemName" placeholder="اسم المنتج">
+    <input type="number" id="itemPrice" placeholder="السعر">
+    <input type="number" id="itemQty" placeholder="الكمية">
+    <button onclick="addItem()">إضافة</button>
+
+    <table id="billTable">
+      <thead>
+        <tr>
+          <th>المنتج</th>
+          <th>السعر</th>
+          <th>الكمية</th>
+          <th>الإجمالي</th>
+          <th>حذف</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <div id="total">الإجمالي الكلي: 0 جنيه</div>
+
+    <div class="actions">
+      <button onclick="printBill()">🖨️ طباعة الفاتورة</button>
+      <button onclick="clearBill()">🗑️ مسح الكل</button>
+    </div>
+  </div>
+
+  <script>
+    let total = 0;
+
+    function addItem() {
+      const name = document.getElementById('itemName').value;
+      const price = parseFloat(document.getElementById('itemPrice').value);
+      const qty = parseInt(document.getElementById('itemQty').value);
+
+      if (!name || isNaN(price) || isNaN(qty)) {
+        alert("من فضلك أدخل كل البيانات بشكل صحيح");
+        return;
+      }
+
+      const totalItem = price * qty;
+      total += totalItem;
+
+      const table = document.querySelector('#billTable tbody');
+      const row = document.createElement('tr');
+
+      row.innerHTML = `
+        <td>${name}</td>
+        <td>${price.toFixed(2)}</td>
+        <td>${qty}</td>
+        <td>${totalItem.toFixed(2)}</td>
+        <td><button onclick="deleteRow(this, ${totalItem})">❌</button></td>
+      `;
+
+      table.appendChild(row);
+
+      document.getElementById('total').innerText = `الإجمالي الكلي: ${total.toFixed(2)} جنيه`;
+
+      // تفريغ الخانات
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemPrice').value = '';
+      document.getElementById('itemQty').value = '';
+    }
+
+    function deleteRow(btn, itemTotal) {
+      const row = btn.parentNode.parentNode;
+      row.remove();
+      total -= itemTotal;
+      document.getElementById('total').innerText = `الإجمالي الكلي: ${total.toFixed(2)} جنيه`;
+    }
+
+    function clearBill() {
+      document.querySelector('#billTable tbody').innerHTML = '';
+      total = 0;
+      document.getElementById('total').innerText = `الإجمالي الكلي: 0 جنيه`;
+    }
+
+    function printBill() {
+      window.print();
+    }
+  </script>
+
+</body>
+</html>
